@@ -1,1 +1,11 @@
-Welcome to the caffplacc wiki!
+= `caffplacc`
+Levendula csapat <levendula-szgbizt@bp99.eu>
+:description: `caffplacc` projekt wiki kezdőoldal
+:lang: hu
+:url-repo: https://github.com/levendula-szgbizt-2021/caffplacc
+
+Üdv a `caffplacc` projekt wikijén!
+
+== Feladatbeadások
+
+* link:Architecture[architektúra terv]
