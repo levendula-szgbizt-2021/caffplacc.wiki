@@ -98,9 +98,9 @@ megváltoztatására.
   _fiókját törölni._
 * A felhasználó törlése után az általa feltöltött képek is törlésre
   kerülnek.
-* A felhasználó a saját {a-caff} fájlait tudja törölni.
+* A felhasználó a saját {a-caff} fájljait tudja törölni.
 
-A rendszerben található adminisztrátorok az ősfeltöltés során lesznek
+A rendszerben található adminisztrátorok az „ősfeltöltés” során lesznek
 felvéve a rendszerbe.
 
 ._Adminisztrátor nagyrészt a felhasználókétól eltérő jogkörei:_
@@ -193,18 +193,18 @@ Ezen kategóriáknak megfelelően:
 
 === Threat assessment
 
-A threat assessment két fő részből áll: az assetek azonosítása, továbbá
-assetekre leselkedő veszélyek azonosítása.
-Az assetek azonosításához iteratívan kell elemezni a rendszer használati
-eseteit a biztonsági követelmények figyelembevételével.
+A threat assessment két fő részből áll: az asset-ek azonosítása, továbbá
+asset-ekre leselkedő veszélyek azonosítása.
+Az asset-ek azonosításához iteratívan kell elemezni a rendszer
+használati eseteit a biztonsági követelmények figyelembevételével.
 Ezek meghatározásához érdemes valamilyen iparilag elfogadott
 módszertant, szabványt alkalmazni.
 Jelen projekt keretében a Microsoft által kidolgozott {a-stride}
 keretrendszert használtuk fel.
 
-==== Assetek megállapítása
+==== Asset-ek megállapítása
 
-Fizikai assetek tekintetében a szoftverkomponensek (mind a webszerver,
+Fizikai asset-ek tekintetében a szoftverkomponensek (mind a webszerver,
 {a-caff}-kezelő, hozzáférésvédelmi komponens, felhasználói adatkezelő
 komponens, autorizációs és autentikációs komponens) futtatásához szükség
 van szerver gépekre.
@@ -214,10 +214,10 @@ Végül az esetleges, komponensek közötti kommunikáció, illetve a
 webszerver elérhetővé tétele megköveteli a hálózati elemek jelenlétét a
 rendszerben.
 
-Emberi assetnek tekintjük a rendszer felhasználóit (legyenek egyszerű
+Emberi asset-nek tekintjük a rendszer felhasználóit (legyenek egyszerű
 felhasználók vagy adminisztrátorok), továbbá a rendszer üzemeltetőit
-(akik közvetlenül elérik a szervereket, adatbázisokat, stb) is.
-A szoftverkomponensek logikai asseteknek foghatók fel.
+(akik közvetlenül elérik a szervereket, adatbázisokat, stb.) is.
+A szoftverkomponensek logikai asset-eknek foghatók fel.
 A külvilághoz való kapcsolódási felület a webszerver.
 A rendszer belső komponensei: a {a-caff} kezeléshez köthető
 {a-caff}-kezelő és {a-caff} parser, az autentikációs és autorizációs
@@ -313,7 +313,7 @@ felhasználónév-jelszó párosítást választottuk, mivel a {a-caff} áruház
 egy böngészőben futó webalkalmazás, ahol nem kezelünk kritikus adatokat.
 A rendszert fel kell készíteni az esetleges információszivárgásra. Ennek
 érdekében a jelszavakat megfelelő kriptográfiai védelemmel (sózással és
-hasheléssel) tároljuk, illetve a jelszavak összetételét (karaktertípus,
+hash-eléssel) tároljuk, illetve a jelszavak összetételét (karaktertípus,
 minimális karakterszám) szabályozzuk.
 A rendszerben kétféle szerepkör található. Egy általános felhasználói
 szerepkör, illetve egy adminisztrátor szerepköri. Ezen szerepkörök
@@ -397,10 +397,10 @@ A {a-caff}-ok kezelése a {a-caff} kezelő különálló komponens feladata.
 A {a-caff}-ok kezelése során szükség van a {a-caff}-ok feldolgozására,
 ezt a {a-caff} parser különálló komponens végzi.
 Az egyes {a-caff} műveletek szerepkörhöz kötöttek, így a szerepkör
-ellenőrzés alapján az Authoricáziós és authentikációs komponens dönt az
+ellenőrzés alapján az Autorizációs és autentikációs komponens dönt az
 egyes tevékenységek engedélyezéséről vagy tiltásáról.
-Ehhez ismernie kell a felhasználók szerepköreit, amelyet {a-jwt} tokenból
-olvashat ki.
+Ehhez ismernie kell a felhasználók szerepköreit, amelyet {a-jwt}
+tokenből olvashat ki.
 A {a-caff} kezelő és a Felhasználó kezelő komponens is naplózza a
 sikeres és sikertelen tevékenységeket / tevékenység kísérleteket is,
 amely feladatot a Napló komponens lát el.
@@ -412,7 +412,7 @@ biztonsági követelmények is megjelennek.
 A rendszer szempontjából kritikus fontosságú komponensek, adatbázisok,
 erőforrások a `«critical»` sztereotípiával jelennek meg.
 Ezen komponensek: Felhasználói adatbázis, Napló, {a-caff} adatbázis,
-{a-caff} parser, Authorizációs és authentikációs komponens.
+{a-caff} parser, Autorizációs és autentikációs komponens.
 Kritikus fontosságú interfészek: Felhasználói fiók létrehozása,
 Bejelentkezés, Felhasználói adatmódosítás, Felhasználói adat
 lekérdezése, {a-caff} hozzászólás törlése, {a-caff} törlése.
@@ -440,7 +440,7 @@ felhasználói adatkezelőnek.
 A felhasználói adatkezelő ellenőrzi, hogy a felhasználónév használatban
 van-e már.
 Amennyiben igen, hibával tér vissza, különben hozzáadja az új
-felhasználót az adatokhoz (a jelszót hashelve és sózva), majd sikeresen
+felhasználót az adatokhoz (a jelszót hash-elve és sózva), majd sikeresen
 visszatér.
 
 [#int-reg]
@@ -450,7 +450,7 @@ image::int-reg.png[szekvencia diagram: regisztráció]
 ==== Bejelentkezés
 
 A bejelentkezés folyamata a <<int-login>> ábrán látható.
-A felhasználó a felhasználónév - jelszó párost authentikációs tokenre
+A felhasználó a felhasználónév - jelszó párost autentikációs tokenre
 váltja a felhasználói adatkezelő segítségével.
 Az adatkezelő ellenőrzi a felhasználó létezését, illetve az adatok
 helyességét.
@@ -466,7 +466,7 @@ image::int-login.png[szekvencia diagram: bejelentkezés]
 
 A felhasználói adatok lekérdezése a <<int-user_query>> ábrán látható.
 A felhasználó felől érkezik egy adatlekérdezési kérés, illetve a
-headerben lévő authentikációs token.
+header-ben lévő autentikációs token.
 Elsőként a token ellenőrzése történik meg, amennyiben az megfelelő, a
 felhasználói adatkezelő elvégzi az adatok lekérdezését.
 Ellenkező esetben autentikációs hibával tér vissza.
@@ -481,10 +481,10 @@ image::int-user_query.png[szekvencia diagram: felhasználói adat lekérdezése]
 
 A felhasználói adatok módosítása a <<int-user_mod>> ábrán látható.
 A felhasználó felől érkezik egy adatmódosítási kérés, illetve a
-headerben lévő authentikációs token (`fhAdat`).
+header-ben lévő autentikációs token (`fhAdat`).
 Elsőként a token ellenőrzése történik meg, amennyiben az megfelelő, a
 felhasználói adatkezelő elvégzi az adatmódosítási kérés validációját.
-Ellenkező esetben authentikációs hibával tér vissza.
+Ellenkező esetben autentikációs hibával tér vissza.
 Ha a felhasználói adatmódosítási kérés is megfelelő, az adatkezelő
 végrehajtja az adatmódosítást és sikeresen visszatér, ellenkező esetben
 validációs hibával tér vissza.
@@ -497,11 +497,11 @@ image::int-user_mod.png[szekvencia diagram: felhasználói adat módosítása]
 
 A felhasználó törlése a <<int-user_del>> ábrán látható.
 A felhasználó felől érkezik egy felhasználó törlésére vonatkozó kérés,
-illetve a headerben lévő authentikációs token.
+illetve a header-ben lévő autentikációs token.
 Elsőként a token ellenőrzése történik meg, amennyiben az megfelelő, a
 felhasználói adatkezelő elvégzi a megadott felhasználó azonosítóhoz
 tartozó felhasználó létezésének ellenőrzését.
-Ellenkező esetben authentikációs hibával tér vissza.
+Ellenkező esetben autentikációs hibával tér vissza.
 Ha a felhasználó létezik, az adatkezelő végrehajtja a törlést és
 sikerrel visszatér, ellenkező esetben hibát dob.
 
@@ -607,7 +607,7 @@ megjegyzést.
 Ahogy az a felhasználói követelményeknél megfogalmazásra került, a
 felhasználók csak a saját megjegyzéseiket törölhetik, míg az
 adminisztrátor bármelyiket.
-Ennek az ellenőrzésének a kimentele alapján vagy ténylegesen törli a
+Ennek az ellenőrzésének a kimenetele alapján vagy ténylegesen törli a
 megjegyzést a {a-caff}-kezelő és siker tényét közli a válaszban, vagy
 hibával elutasítja a kérést.
 
@@ -649,7 +649,7 @@ súlyosságuknak megfelelően az idő figyelembevételével oldjuk meg.
 
 A natív {a-caff} parser megfelelő viselkedését egyrészről kézzel
 előállított bemenetekre vizsgáljuk, másrészről váratlan bemenetekre az
-{a-afl} fuzzerrel generált tesztelünk.
+{a-afl} fuzzer-rel generált tesztelünk.
 A memóriaszivárgást a valgrind eszközzel ellenőrizzük.
 Cél, hogy a parser semmilyen bemenetre se viselkedjen váratlanul, minden
 helyes {a-caff} fájlt értelmezni tudjon, helytelen {a-caff} fájl
