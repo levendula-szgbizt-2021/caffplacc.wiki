@@ -447,9 +447,71 @@ visszatér.
 ._Szekvencia diagram felhasználó regisztrációjáról_
 image::int-reg.png[szekvencia diagram: regisztráció]
 
+==== Bejelentkezés
+
+A bejelentkezés folyamata a <<int-login>> ábrán látható.
+A felhasználó a felhasználónév - jelszó párost authentikációs tokenre
+váltja a felhasználói adatkezelő segítségével.
+Az adatkezelő ellenőrzi a felhasználó létezését, illetve az adatok
+helyességét.
+Amennyiben az adatok helyesek, az {a-aa} komponens segítségével kiállít
+egy autentikációs tokent, ezzel sikeresen visszatér.
+Ellenkező esetben sikertelen bejelentkezési kísérletet jelez.
+
+[#int-login]
+._Szekvencia diagram felhasználó bejelentkezéséről_
+image::int-login.png[szekvencia diagram: bejelentkezés]
+
+==== Felhasználói adat lekérdezése
+
+A felhasználói adatok lekérdezése a <<int-user_query>> ábrán látható.
+A felhasználó felől érkezik egy adatlekérdezési kérés, illetve a
+headerben lévő authentikációs token.
+Elsőként a token ellenőrzése történik meg, amennyiben az megfelelő, a
+felhasználói adatkezelő elvégzi az adatok lekérdezését.
+Ellenkező esetben autentikációs hibával tér vissza.
+Ha a felhasználó létezik, az adatkezelő sikeresen visszatér az
+adatokkal, ellenkező esetben hibát dob.
+
+[#int-user_query]
+._Szekvencia diagram felhasználó adat lekérdezéséről_
+image::int-user_query.png[szekvencia diagram: felhasználói adat lekérdezése]
+
+==== Felhasználói adat módosítása
+
+A felhasználói adatok módosítása a <<int-user_mod>> ábrán látható.
+A felhasználó felől érkezik egy adatmódosítási kérés, illetve a
+headerben lévő authentikációs token (`fhAdat`).
+Elsőként a token ellenőrzése történik meg, amennyiben az megfelelő, a
+felhasználói adatkezelő elvégzi az adatmódosítási kérés validációját.
+Ellenkező esetben authentikációs hibával tér vissza.
+Ha a felhasználói adatmódosítási kérés is megfelelő, az adatkezelő
+végrehajtja az adatmódosítást és sikeresen visszatér, ellenkező esetben
+validációs hibával tér vissza.
+
+[#int-user_mod]
+._Szekvencia diagram felhasználó adat módosításáról_
+image::int-user_mod.png[szekvencia diagram: felhasználói adat módosítása]
+
+==== Felhasználó törlése
+
+A felhasználó törlése a <<int-user_del>> ábrán látható.
+A felhasználó felől érkezik egy felhasználó törlésére vonatkozó kérés,
+illetve a headerben lévő authentikációs token.
+Elsőként a token ellenőrzése történik meg, amennyiben az megfelelő, a
+felhasználói adatkezelő elvégzi a megadott felhasználó azonosítóhoz
+tartozó felhasználó létezésének ellenőrzését.
+Ellenkező esetben authentikációs hibával tér vissza.
+Ha a felhasználó létezik, az adatkezelő végrehajtja a törlést és
+sikerrel visszatér, ellenkező esetben hibát dob.
+
+[#int-user_del]
+._Szekvencia diagram felhasználó törléséről_
+image::int-user_del.png[szekvencia diagram: felhasználó törlése]
+
 ==== {a-caff} feltöltés
 
-{a-caff} fájlok feltöltése a <<int-up>> ábrán látható.
+{a-caff} fájlok feltöltése a <<int-caff_up>> ábrán látható.
 A kérésben a fájl és a felhasználót azonosító adatok találhatóak, ez
 utóbbiakat a {a-caff} kezelő az autentikációs és autorizációs ({a-aa})
 komponens segítségével ellenőrzi.
@@ -458,13 +520,13 @@ azt, ha ez a művelet is sikeres volt, akkor sikerrel térünk vissza,
 különben jelzi a fájl hibáját.
 Ha az autentikáció sikertelen volt, akkor hiba üzenettel tér vissza.
 
-[#int-up]
+[#int-caff_up]
 ._Szekvencia diagram {a-caff} feltöltéséről_
 image::int-caff_up.png[szekvencia diagram: {a-caff} feltöltés]
 
 ==== {a-caff} letöltés
 
-Egy {a-caff} letöltésének a menetét a <<int-down>> ábra mutatja be.
+Egy {a-caff} letöltésének a menetét a <<int-caff_down>> ábra mutatja be.
 A {a-caff} kezelőnek tudni kell, hogy melyik felhasználó melyik {a-caff}
 fájlt szeretné letölteni.
 Ezen információt megkapva a {a-caff} kezelő az {a-aa} komponenshez
@@ -475,13 +537,13 @@ a letölteni kívánt {a-caff} fájlt és azt visszaadja.
 Ha az {a-aa} komponens nem engedélyezte az felhasználónak ezt a
 műveletet, akkor a {a-caff} kezelő hibát ad vissza.
 
-[#int-down]
+[#int-caff_down]
 ._Szekvencia diagram {a-caff} letöltéséről_
 image::int-caff_down.png[szekvencia diagram: {a-caff} letöltés]
 
 ==== {a-caff} lekérdezés
 
-Az <<int-query>> ábrán egy {a-caff} fájl adatainak lekérdezése
+Az <<int-caff_query>> ábrán egy {a-caff} fájl adatainak lekérdezése
 látható.
 A többi {a-caff}-művelethez hasonlóan ehhez a bemeneti adatok (itt a
 {a-caff} fájl azonosítója) mellett szükség van hitelesítőadatokra is
@@ -491,13 +553,14 @@ komponenssel, és ha rendben vannak, akkor betölti az adatbázisból a
 {a-caff} fájl adatait és visszaküldi válaszban a hívónak.
 Helytelen autentikációs adatok esetén egyből hibával tér vissza.
 
-[#int-query]
+[#int-caff_query]
 ._Szekvencia diagram {a-caff} lekérdezéséről_
 image::int-caff_query.png[szekvencia diagram: {a-caff} lekérdezés]
 
 ==== {a-caff} törlés
 
-Az <<int-del>> ábra egy {a-caff} fájl törlésének folyamatát mutatja be.
+Az <<int-caff_del>> ábra egy {a-caff} fájl törlésének folyamatát mutatja
+be.
 Mint minden {a-caff} műveletnél, a bemeneti adatok (itt a törlendő
 {a-caff} fájl azonosítója) mellett szükségesek hitelesítőadatok is.
 A {a-caff} kezelő ezeket egyezteti az autentikációs és autorizációs
@@ -506,13 +569,13 @@ azonosító alapján és a művelet sikerességének megfelelően válaszol a
 kliensnek.
 Egyébként (sikertelen autentikáció esetén) hibával tér vissza.
 
-[#int-del]
+[#int-caff_del]
 ._Szekvencia diagram {a-caff} törléséről_
 image::int-caff_del.png[szekvencia diagram: {a-caff} törlés]
 
 ==== {a-caff} megjegyzés hozzáfűzése
 
-A <<int-comment>> ábrán látható egy {a-caff}-hoz történő megjegyzés
+A <<int-caff_comment>> ábrán látható egy {a-caff}-hoz történő megjegyzés
 írásának folyamata.
 Ahhoz, hogy a {a-caff}-hoz fűzött megjegyzés eltárolásra kerüljön,
 szükségünk van azon információkra, hogy melyik felhasználó szeretne
@@ -528,13 +591,13 @@ felhasználót, hogy a művelet sikeres volt.
 Ha az {a-aa} komponens nem hagyta jóvá a műveletet, akkor a {a-caff}
 kezelő hibát ad vissza.
 
-[#int-comment]
+[#int-caff_comment]
 ._Szekvencia diagram {a-caff} fájlhoz megjegyzés hozzáfűzéséről_
-image::int-comment.png[szekvencia diagram: {a-caff} fájlhoz megjegyzés hozzáfűzése]
+image::int-caff_comment.png[szekvencia diagram: {a-caff} fájlhoz megjegyzés hozzáfűzése]
 
 ==== {a-caff} megjegyzés törlése
 
-A megjegyzés törlése látható a <<int-commentdel>> ábrán.
+A megjegyzés törlése látható a <<int-caff_comment_del>> ábrán.
 A megjegyzés törléséhez tudnunk kell, hogy melyik felhasználó szeretné
 törölni, melyik {a-caff}-hoz tartozó adott megjegyzést.
 Ehhez szükségesek a diagramon is látható adatok.
@@ -548,9 +611,9 @@ Ennek az ellenőrzésének a kimentele alapján vagy ténylegesen törli a
 megjegyzést a {a-caff}-kezelő és siker tényét közli a válaszban, vagy
 hibával elutasítja a kérést.
 
-[#int-commentdel]
+[#int-caff_comment_del]
 ._Szekvencia diagram {a-caff} fájlhoz tartozó megjegyzés törléséről_
-image::int-comment_del.png[szekvencia diagram: {a-caff} fájlhoz tartozó megjegyzés törlése]
+image::int-caff_comment_del.png[szekvencia diagram: {a-caff} fájlhoz tartozó megjegyzés törlése]
 
 
 
