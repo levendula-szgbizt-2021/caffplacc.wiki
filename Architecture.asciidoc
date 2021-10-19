@@ -1,0 +1,593 @@
+= `caffplacc` architektúra
+Levendula csapat <levendula-szgbizt@bp99.eu>
+:description: Architektúra terv a `caffplacc` projekthez
+:lang: hu
+:url-repo: https://github.com/levendula-szgbizt-2021/caffplacc
+:toc-title: Tartalomjegyzék
+:sectnums:
+:sectnumslevels: 5
+:toc:
+:toclevels: 3
+:max-width: 40em
+:figure-caption: Ábra
+:imagesdir: img/
+:a-aa: pass:[<abbr title="Autorizáció és Autentikáció">AA</abbr>]
+:a-aaa: pass:[<abbr title="Authentication, Authorization, Accounting">AAA</abbr>]
+:a-afl: pass:[<abbr title="American Fuzzy Loop">AFL</abbr>]
+:a-api: pass:[<abbr title="Application Programming Interface">API</abbr>]
+:a-caff: pass:[<abbr title="CrySyS Animated File Format">CAFF</abbr>]
+:a-cert: pass:[<abbr title="Computer Engineering Response Team">CERT</abbr>]
+:a-cia: pass:[<abbr title="Confidentiality, Integrity, Availability">CIA</abbr>]
+:a-cicd: pass:[<abbr title="Continuous Integration / Continuous Development">CI/CD</abbr>]
+:a-cpu: pass:[<abbr title="Central Processing Unit">CPU</abbr>]
+:a-cwe: pass:[<abbr title="Common Weakness Enumeration">CWE</abbr>]
+:a-dos: pass:[<abbr title="Denial Of Service">DOS</abbr>]
+:a-jwt: pass:[<abbr title="JSON Web Token">JWT</abbr>]
+:a-owasp: pass:[<abbr title="Open Web Application Security Project">OWASP</abbr>]
+:a-ram: pass:[<abbr title="Random Access Memory">RAM</abbr>]
+:a-sql: pass:[<abbr title="Structured Query Language">SQL</abbr>]
+:a-stride: pass:[<abbr title="Spoofing identity, Tampering with data, Repudiation threats, Information disclosure, Denial of service, and Elevation of privileges">STRIDE</abbr>]
+:a-ui: pass:[<abbr title="User Interface">UI</abbr>]
+:a-uml: pass:[<abbr title="Unified Modelling Language">UML</abbr>]
+
+
+
+== Bevezetés
+
+Jelen dokumentum bemutatja a Számítógép-biztonság tantárgy keretein
+belül elkészítendő nyílt forráskódú alkalmazást, amely egy online
+áruházat valósít meg.
+Az áruházban lehetőség van egyedi formátumú animált képek böngészésére,
+feltöltésére, illetve letöltésére is.
+Az alkalmazás a {a-caff} (CrySyS Animated File Format) fájlformátumot
+támogatja.
+A felhasználó egy webes felületen kommunikálhat a klienssel, mely
+Angular Typescript technológiával kerül megvalósításra.
+A kliens Rest {a-api} technológiát alkalmazva továbbítja a felhasználó
+kéréseit a backend felé, melyet Java Spring-ben valósítunk meg.
+A {a-caff} képek feldolgozása natív C nyelven történik.
+A backend a felhasználói kéréseket feldolgozza, végrehajtja, amennyiben
+lehetséges, és az eredménnyel válaszol a kliensnek.
+A kliens a visszajelzést megjeleníti a webes felületen a felhasználónak.
+
+A tervezés és megvalósítás során fontos szempontként jelentek meg a
+rendszer biztonsági követelményei.
+A biztonsági követelmények és a szükséges biztonsági funkcionalitások
+meghatározásához a _threat modeling_ technikát alkalmaztuk, mely jelen
+dokumentumban részletesebb bemutatásra kerül.
+
+Az architektúra terveit {a-uml} diagramokon és UMLsec-kel kiterjesztett
+{a-uml} diagramokon mutatjuk be.
+
+
+
+== Követelmények
+
+A {a-caff} áruházat megvalósító alkalmazás fejlesztésének első lépése a
+funkcionális és biztonsági követelmények meghatározása.
+A rendszer funkcionális követelményei leírják az összes elvárt
+szolgáltatást, funkciót, aminek működnie kell az alkalmazásban.
+
+
+=== Funkcionális követelmények
+
+A megvalósítandó szolgáltatás egy weboldal, ami magában foglalja azt a
+követelményt, hogy távolról elérhető kell legyen.
+A rendszerben többféle felhasználót definiálunk, eltérő jogosultsági
+körökkel (felhasználók, adminisztrátor), így hozzájuk különböző
+felhasználási szcenáriók rendelhetők.
+
+A felhasználó alapvető műveleteket végezhet a {a-caff} fájlokkal.
+Az alkalmazás több felhasználót is támogat.
+A felhasználók azonosításához minden felhasználó egy regisztrációt
+követően, a regisztráció során megadott felhasználónév és jelszó
+párossal bejelentkezhet az alkalmazás webes felületén.
+Bejelentkezést követően van lehetőségük a {a-caff} fájlokkal kapcsolatos
+műveletek kiadására, továbbá személyes adataik (például felhasználónév)
+megváltoztatására.
+
+._Nem bejelentkezett felhasználók részére engedélyezett műveletek:_
+* A felhasználó tud _regisztrálni._
+
+._Bejelentkezett felhasználók részére engedélyezett műveletek:_
+* A felhasználó tud {a-caff} fájlt _feltölteni._
+* A felhasználó tud {a-caff} fájlt _letölteni._
+* A felhasználó tud {a-caff} fájlok között _keresni._
+* A felhasználó tud {a-caff} fájlhoz _megjegyzést hozzáfűzni._
+* A felhasználó tudja saját felhasználói _adatait módosítani_, illetve
+  _fiókját törölni._
+* A felhasználó törlése után az általa feltöltött képek is törlésre
+  kerülnek.
+* A felhasználó a saját {a-caff} fájlait tudja törölni.
+
+A rendszerben található adminisztrátorok az ősfeltöltés során lesznek
+felvéve a rendszerbe.
+
+._Adminisztrátor nagyrészt a felhasználókétól eltérő jogkörei:_
+* Az adminisztrátor a rendszer webes felületén felhasználónév és jelszó
+  párossal bejelentkezhet.
+* Az adminisztrátor tud _felhasználót törölni._
+* Az adminisztrátor tud {a-caff} fájlokhoz fűzött
+  _megjegyzéseket törölni._
+* Az adminisztrátor tud {a-caff} _fájlokat törölni._
+* Az adminisztrátor az alábbi felhasználói _adatokat tudja módosítani:_
+** felhasználónév
+** jelszó
+** felhasználók email címe
+
+A {a-caff} fájlokról a böngészéshez előnézetek jelennek meg a webes
+felületen.
+
+._{a-caff} fájlokról webes felületen megjelenő információk:_
+* a {a-caff}-ot eredetileg _feltöltő felhasználó_
+* a {a-caff} _szerzője_
+* a {a-caff} _mérete_
+* letöltés során a {a-caff}-hoz tartozó _kriptográfiai hash_
+* a {a-caff} _címe_
+* a {a-caff} _feltöltésének dátuma_
+
+A felhasználóhoz és adminisztrátorhoz köthető funkcionalitásokat az
+<<ucase>> ábrán látható use case diagram szemlélteti.
+
+[#ucase]
+._A felhasználóhoz és az adminisztrátorhoz köthető use case-k_
+image::ucase.png[use case diagram]
+
+
+=== Biztonsági követelmények és célok
+
+A funkcionális követelmények meghatározása után a rendszer és annak
+környezete megadható.
+Ezek ismeretében felismerhetjük, hogy a rendszerrel a regisztrált
+felhasználók és az adminisztrátorok lépnek kapcsolatba, képesek azt
+használni.
+Mivel ők nem részei a rendszernek, hanem külső személyek, entitások,
+ezért interakcióik biztonsági kérdéseket vetnek fel.
+Szükség lesz továbbá adattárolásra is: tárolni kell mind a felhasználók,
+mind az animációk adatait (köztük magukat a {a-caff} állományokat is),
+illetve ezek között kapcsolatot is kell teremteni (ki töltötte fel a
+fájlt, ki írta a hozzászólást, stb.)
+A szoftverfejlesztésben ezen követelmények kidolgozását célzó
+módszertant, a {a-cia} + {a-aaa} követelmény osztályozást használtuk.
+
+Ezen kategóriáknak megfelelően:
+
+._Bizalmasság (Confidentiality):_
+* A felhasználók személyes adatait csak ő illetve a rendszer
+  adminisztrátorai tekinthetik meg.
+* A felhasználók azonosításához szükséges adatokat (például jelszó) úgy
+  kell tárolni, hogy senki, a rendszer üzemeltetői, adminisztrátorai se
+  ismerhessék meg.
+
+._Integritás (Integrity):_
+* A felhasználók csak a saját adataikat módosíthatják, illetve csak a
+  saját nevükben tölthetnek fel animációkat, illetve csak a saját
+  nevükben tehetnek közzé hozzászólásokat, illetve törölhetik ezeket.
+* A rendszer csak a {a-caff} fájl specifikációjának megfelelő érvényes
+  fájlokat fogadja el.
+* A {a-caff} fájlok integritásának hash érték segítségével
+  ellenőrizhetőnek kell lennie.
+
+._Elérhetőség (Availability):_
+* A rendszert a felhasználók tetszőleges időben használhatják, ideértve
+  az animációk le- és feltöltését, hozzászólások írását.
+
+._Autentikáció (Authentication):_
+* A rendszer funkcióit (a regisztráción és bejelentkezésen kívül) csak
+  bejelentkezett felhasználók vehetik igénybe.
+
+._Hozzáférésvédelem (Authorization):_
+* A felhasználók csak saját adataikat módosíthatják.
+* A felhasználók csak saját animációikat és hozzászólásaikat törölhetik.
+* Csak adminisztrátori szerepkörrel rendelkezők módosíthatják más
+  felhasználók adatait.
+* Adminisztrátori szerepkörrel sem lehet más felhasználók jelszavát
+  módosítani.
+* Csak adminisztrátori szerepkörrel rendelkezők törölhetik más
+  felhasználók fiókját, animációit és hozzászólásaikat.
+
+._Naplózás (Accounting):_
+* A felhasználók és adminisztrátorok tevékenységeit naplózni kell a
+  visszaélések elkerülése, felderíthetősége miatt.
+
+
+=== Threat assessment
+
+A threat assessment két fő részből áll: az assetek azonosítása, továbbá
+assetekre leselkedő veszélyek azonosítása.
+Az assetek azonosításához iteratívan kell elemezni a rendszer használati
+eseteit a biztonsági követelmények figyelembevételével.
+Ezek meghatározásához érdemes valamilyen iparilag elfogadott
+módszertant, szabványt alkalmazni.
+Jelen projekt keretében a Microsoft által kidolgozott {a-stride}
+keretrendszert használtuk fel.
+
+==== Assetek megállapítása
+
+Fizikai assetek tekintetében a szoftverkomponensek (mind a webszerver,
+{a-caff}-kezelő, hozzáférésvédelmi komponens, felhasználói adatkezelő
+komponens, autorizációs és autentikációs komponens) futtatásához szükség
+van szerver gépekre.
+Az adatbázis komponensek adatainak ({a-caff} adatok és felhasználói
+adatok) tárolására háttértárra is szükség van.
+Végül az esetleges, komponensek közötti kommunikáció, illetve a
+webszerver elérhetővé tétele megköveteli a hálózati elemek jelenlétét a
+rendszerben.
+
+Emberi assetnek tekintjük a rendszer felhasználóit (legyenek egyszerű
+felhasználók vagy adminisztrátorok), továbbá a rendszer üzemeltetőit
+(akik közvetlenül elérik a szervereket, adatbázisokat, stb) is.
+A szoftverkomponensek logikai asseteknek foghatók fel.
+A külvilághoz való kapcsolódási felület a webszerver.
+A rendszer belső komponensei: a {a-caff} kezeléshez köthető
+{a-caff}-kezelő és {a-caff} parser, az autentikációs és autorizációs
+mechanizmusokhoz köthető autorizációs és autentikációs komponens,
+felhasználói adatkezelő és hozzáférésvédelmi komponens, illetve az egyes
+adatokat tároló adatbázisok, a {a-caff} adatbázis és a felhasználói
+adatbázis.
+
+[#dataflow]
+._A rendszer adatfolyam ábrája_
+image::dataflow.png[adatfolyam diagram]
+
+==== Támadó modellek és abuse case-k
+
+A támadó modellek meghatározásánál figyelembe kell vennünk az egyes
+eszközök, komponensek potenciális sebezhetőségeit, a tervezésben
+felmerült hibákat és különös mértékben a komponensek között történő
+kommunikációt.
+A veszélyforrások a Microsoft által kidolgozott {a-stride} keretrendszer
+nyújt segítséget.
+A támadók kapcsán érdemes két külön csoportot figyelembe venni: azokat,
+akik a rendszerben legitim felhasználók, illetve azokat, akik nem.
+Tekintsük végig, hogy a meghatározott használati esetek milyen
+fenyegetések forrásai lehetnek.
+
+Megszemélyesítés (spoofing) esetében a támadó megkísérelne egy másik
+felhasználó nevében módosításokat, műveleteket végrehajtani.
+Jelen alkalmazás keretében ez azt jelenti, hogy egy felhasználó más
+felhasználó nevében próbál módosításokat végezni.
+Ilyen abuse case-k például:
+
+* más felhasználó nevében fájl feltöltése
+* más felhasználó által feltöltött animáció törlése
+* más felhasználó nevében hozzászólás írása
+* más felhasználó hozzászólásának törlése
+* más felhasználói fiókjának törlése
+
+Ugyanez a sebezhetőség fennáll az adminisztrátor felhasználók esetén is,
+minden lehetséges használati esethez.
+A rendszer komponensei között is érdemes gondolni a megszemélyesítésre,
+például az adatbázis- és az alkalmazásszerver között.
+Hamisításról (tampering) akkor beszélhetünk, ha a belső komponensek,
+adattárak és adatfolyamokban az üzenetek és a tárolt információ kerül
+illegálisan módosításra.
+
+Azt is meg kell gátolni, hogy a felhasználók letagadhassák (repudiation)
+az általuk végrehajtott műveleteket.
+Ez a tevékenység a rendszer legitim használóit érinti, akik vagy
+véletlenül vagy szándékosan végrehajtottak egy műveletet és ezt később
+letagadják.
+Különösen fontos ennek meggátolása az adminisztrátorok esetében, hiszen
+ők jelentős károkat tudnak okozni, például felhasználók, vagy animációk
+törlésével.
+
+Az információszivárgás (information disclosure) az alkalmazás belső
+komponenseit és adatfolyamait érinti.
+Meg kell előzni, hogy a folyamatokból szükségtelen információk (amik a
+működésre, a különböző verziókra utalnak) ne legyenek megismerhetők a
+támadók számára.
+Továbbá meg kell gátolni, hogy a komponensek közötti kommunikáció
+bármilyen módon elérhetővé váljon a felhasználók számára.
+
+Szolgáltatásmegtagadás alapú támadásokra is fel kell készülni.
+Ezen típusú támadások során a támadó az alkalmazást olyan módon
+használja, hogy annak elérését vagy legitim felhasználását akadályozza.
+Szolgáltatásmegtagadás alapú támadásokra példák lehetnek az alábbiak:
+
+* Sok kérés küldésével a szolgáltatás valamely erőforrásainak
+  túlterhelése.
+  Ilyen erőforrások lehetnek például: {a-cpu}, {a-ram}, hálózat.
+* Hibás, egyedi inputok használatával valamely komponens túlterhelése.
+* A háttértár megtöltése érdektelen adatokkal.
+
+Jogosultsági szintemelés alapú támadások esetén a támadók az
+alkalmazásban található hibákat arra használják fel, hogy a meglévő
+jogosultságaikhoz képest magasabb jogosultságokat szerezzenek.
+A {a-caff} áruház alkalmazásban ez a következő lehetséges támadásokat
+jelenti: a támadó valamilyen megoldással a felhasználói adatokat
+módosítja és ezáltal valóban érvényes hozzáférést kap az adminisztrátori
+jogkörhöz; valamint a bemenetkezelésben található hibák kihasználásával
+a támadó érvényesnek tűnő eléréshez jut, ezáltal funkciókhoz
+jogosulatlanul hozzáférhet.
+
+
+=== Szükséges biztonsági funkcionalitások
+
+A támadómodellek és a rendszer adatfolyam diagram alapján
+meghatározhatjuk a biztonságos működéshez szükséges funkciókat és
+követelményeket.
+A rendszerben szükség van autentikációra, mely segítségével a
+felhasználók azonosíthatók. Ennek megvalósítására több lehetőség közül a
+felhasználónév-jelszó párosítást választottuk, mivel a {a-caff} áruház
+egy böngészőben futó webalkalmazás, ahol nem kezelünk kritikus adatokat.
+A rendszert fel kell készíteni az esetleges információszivárgásra. Ennek
+érdekében a jelszavakat megfelelő kriptográfiai védelemmel (sózással és
+hasheléssel) tároljuk, illetve a jelszavak összetételét (karaktertípus,
+minimális karakterszám) szabályozzuk.
+A rendszerben kétféle szerepkör található. Egy általános felhasználói
+szerepkör, illetve egy adminisztrátor szerepköri. Ezen szerepkörök
+megkülönböztetésére szükség van egy hozzáférésvédelmi (autorizációs)
+komponensre is. Ennek felhasználásával minden művelet előtt ellenőrizni
+kell, hogy az adott műveletet végrehajtani szándékozó felhasználónak
+van-e érvényes jogosultsága az adott művelethez.
+Adminisztrátorok esetén szinte minden művelethez joguk van.
+A letagadás elleni védekezés részeként minden végrehajtott műveletet
+naplózni kell.
+A különböző támadások elleni védekezés érdekében minden bemenetet
+ellenőrizni kell, különös tekintettel az alábbi támadási típusokra:
+
+* _{a-sql} injection_ ellen minden {a-sql} kifejezést paraméterezéssel
+  vagy hasonló védelmi megoldással kell ellátni, hogy mind
+  információszivárgás, mind szerepkör változtatás ellen védett legyen a
+  rendszer.
+* _Regex {a-dos}_ típusú támadásokat, melyekkel túlterhelhető a szerver,
+  nem engedélyezett a rendszerben, hogy reguláris kifejezéseket
+  escape-elés nélkül össze lehessen állítani.
+* _Command injection_ támadás során egy külső folyamat hívásakor
+  illegális argumentumok is átadásra kerülnek, ezzel pedig rosszindulatú
+  kód kerülhet futtatásra.
+
+
+
+== Architektúra tervek
+
+A követelmények ismeretében a rendszer struktúrája megtervezhető.
+A rendszer struktúráját a <<comp>> komponens {a-uml} diagramja ábrázolja
+(UMLsec kiterjesztéssel), továbbá viselkedését szekvencia diagramokon
+szemléltetjük.
+
+[#comp]
+._A rendszer komponens diagramja_
+image::comp.png[komponens diagram]
+
+
+=== A rendszer struktúrája
+
+A rendszer több komponensből áll, amiket komponens diagram ábrán
+szemléltetünk.
+A rendszer összesen 10 interfészt nyújt a felhasználók számára:
+
+*Felhasználói fiók létrehozása*::
+  Ezen az interfészen keresztül tudnak az oldal regisztrálatlan
+  látogatói felhasználói fiókot létrehozni maguknak.
+*Bejelentkezés*::
+  A regisztrált felhasználók ezen az interfészen keresztül tudnak
+  bejelentkezni a rendszerbe.
+*Felhasználói adat módosítása*::
+  A regisztrált felhasználók ezen az interfészen keresztül tudják
+  módosítania személyes adataikat és jelszavukat.
+*Felhasználói adat lekérdezése*::
+  Ezen az interfészen keresztül lehet lekérdezni egy-egy felhasználó
+  adatait.
+*Felhasználó törlése*::
+  Ezen az interfészen keresztül tud az adminisztrátor felhasználót
+  törölni.
+*{a-caff} feltöltése*::
+  Ezen az interfészen keresztül lehet új {a-caff}-fal bővíteni az
+  adatbázist.
+*{a-caff} letöltése*::
+  Ezen az interfészen keresztül lehet letölteni a
+  rendszerben/adatbázisban található {a-caff}-okat.
+*{a-caff} lekérdezése*::
+  Ezen az interfészen keresztül lehet lekérdezni a rendszerben található
+  {a-caff}-okat.
+*Hozzászólás írása {a-caff}-okhoz*::
+  Ezen az interfészen keresztül lehet hozzászólást írni a
+  {a-caff}-okhoz.
+*{a-caff}-hoz tartozó hozzászólás törlése*::
+  Ezen az interfészen keresztül tudja az adminisztrátor törölni a
+  {a-caff}-okhoz tartozó hozzászólásokat.
+
+A felhasználói és személyes adatokat a felhasználói adatbázisban
+tároljuk.
+Az adatok kezelését különálló logikai komponens végzi.
+A {a-caff}-okat az a {a-caff} adatbázisban tároljuk.
+A {a-caff}-ok kezelése a {a-caff} kezelő különálló komponens feladata.
+A {a-caff}-ok kezelése során szükség van a {a-caff}-ok feldolgozására,
+ezt a {a-caff} parser különálló komponens végzi.
+Az egyes {a-caff} műveletek szerepkörhöz kötöttek, így a szerepkör
+ellenőrzés alapján az Authoricáziós és authentikációs komponens dönt az
+egyes tevékenységek engedélyezéséről vagy tiltásáról.
+Ehhez ismernie kell a felhasználók szerepköreit, amelyet {a-jwt} tokenból
+olvashat ki.
+A {a-caff} kezelő és a Felhasználó kezelő komponens is naplózza a
+sikeres és sikertelen tevékenységeket / tevékenység kísérleteket is,
+amely feladatot a Napló komponens lát el.
+A Rendszeridő komponens nem része a rendszernek, viszont a {a-jwt} token
+lejárati ideje miatt szükséges számon tartani.
+
+A rendszer komponens diagramján az UMLsec kiterjesztés segítségével a
+biztonsági követelmények is megjelennek.
+A rendszer szempontjából kritikus fontosságú komponensek, adatbázisok,
+erőforrások a `«critical»` sztereotípiával jelennek meg.
+Ezen komponensek: Felhasználói adatbázis, Napló, {a-caff} adatbázis,
+{a-caff} parser, Authorizációs és authentikációs komponens.
+Kritikus fontosságú interfészek: Felhasználói fiók létrehozása,
+Bejelentkezés, Felhasználói adatmódosítás, Felhasználói adat
+lekérdezése, {a-caff} hozzászólás törlése, {a-caff} törlése.
+Tagged value-kal jeleztük a kritikus fontosságú aspektusokat a
+rendszerben.
+Az adatbázisokat és a naplókat felhasználó komponensek dependencián
+keresztül mutatják függőségüket az erőforrásoktól.
+A dependenciákon `«integrity»` sztereotípia jelzi a felhasználás során a
+biztosítandó biztonsági követelményeket.
+
+
+=== A rendszer viselkedése
+
+A rendszer működését a felhasználási esetek kapcsán {a-uml} szekvencia
+diagramok segítségével adtuk meg.
+A könnyebb átláthatóság érdekében az interfészek helyett a konkrét
+szolgáltatásokat jelenítettük meg, az autorizációs és autentikációs
+komponensre pedig az {a-aa} komponens rövidítést használtuk.
+
+==== Regisztráció
+
+A regisztráció folyamata az <<int-reg>> ábrán látható.
+A felhasználó az adatai megadásával elküld egy regisztrálási kérést a
+felhasználói adatkezelőnek.
+A felhasználói adatkezelő ellenőrzi, hogy a felhasználónév használatban
+van-e már.
+Amennyiben igen, hibával tér vissza, különben hozzáadja az új
+felhasználót az adatokhoz (a jelszót hashelve és sózva), majd sikeresen
+visszatér.
+
+[#int-reg]
+._Szekvencia diagram felhasználó regisztrációjáról_
+image::int-reg[szekvencia diagram: regisztráció]
+
+==== {a-caff} feltöltés
+
+{a-caff} fájlok feltöltése a <<int-up>> ábrán látható.
+A kérésben a fájl és a felhasználót azonosító adatok találhatóak, ez
+utóbbiakat a {a-caff} kezelő az autentikációs és autorizációs ({a-aa})
+komponens segítségével ellenőrzi.
+Ha ez sikeres volt, akkor a {a-caff} parser segítségével feldolgozza
+azt, ha ez a művelet is sikeres volt, akkor sikerrel térünk vissza,
+különben jelzi a fájl hibáját.
+Ha az autentikáció sikertelen volt, akkor hiba üzenettel tér vissza.
+
+[#int-up]
+._Szekvencia diagram {a-caff} feltöltéséről_
+image::int-caff_up[szekvencia diagram: {a-caff} feltöltés]
+
+==== {a-caff} letöltés
+
+Egy {a-caff} letöltésének a menetét a <<int-down>> ábra mutatja be.
+A {a-caff} kezelőnek tudni kell, hogy melyik felhasználó melyik {a-caff}
+fájlt szeretné letölteni.
+Ezen információt megkapva a {a-caff} kezelő az {a-aa} komponenshez
+fordul és a megadott interfész segítségével ellenőrzi, hogy van-e hozzá
+jogosultsága a felhasználónak.
+Ha igen, akkor a {a-caff} kezelő a {a-caff} adatbázishoz fordul, lekéri
+a letölteni kívánt {a-caff} fájlt és azt visszaadja.
+Ha az {a-aa} komponens nem engedélyezte az felhasználónak ezt a
+műveletet, akkor a {a-caff} kezelő hibát ad vissza.
+
+[#int-down]
+._Szekvencia diagram {a-caff} letöltéséről_
+image::int-caff_down[szekvencia diagram: {a-caff} letöltés]
+
+==== {a-caff} lekérdezés
+
+Az <<int-query>> ábrán egy {a-caff} fájl adatainak lekérdezése
+látható.
+A többi {a-caff}-művelethez hasonlóan ehhez a bemeneti adatok (itt a
+{a-caff} fájl azonosítója) mellett szükség van hitelesítőadatokra is
+(`fhAdat`, mint felhasználói adatok).
+A {a-caff} kezelő egyezteti ezeket az autentikációs és autorizációs
+komponenssel, és ha rendben vannak, akkor betölti az adatbázisból a
+{a-caff} fájl adatait és visszaküldi válaszban a hívónak.
+Helytelen autentikációs adatok esetén egyből hibával tér vissza.
+
+[#int-query]
+._Szekvencia diagram {a-caff} lekérdezéséről_
+image::int-caff_query[szekvencia diagram: {a-caff} lekérdezés]
+
+==== {a-caff} törlés
+
+Az <<int-del>> ábra egy {a-caff} fájl törlésének folyamatát mutatja be.
+Mint minden {a-caff} műveletnél, a bemeneti adatok (itt a törlendő
+{a-caff} fájl azonosítója) mellett szükségesek hitelesítőadatok is.
+A {a-caff} kezelő ezeket egyezteti az autentikációs és autorizációs
+komponenssel: ha megfelelőek, törli a {a-caff} fájlt az adatbázisból az
+azonosító alapján és a művelet sikerességének megfelelően válaszol a
+kliensnek.
+Egyébként (sikertelen autentikáció esetén) hibával tér vissza.
+
+[#int-del]
+._Szekvencia diagram {a-caff} törléséről_
+image::int-caff_del[szekvencia diagram: {a-caff} törlés]
+
+==== {a-caff} megjegyzés hozzáfűzése
+
+A <<int-comment>> ábrán látható egy {a-caff}-hoz történő megjegyzés
+írásának folyamata.
+Ahhoz, hogy a {a-caff}-hoz fűzött megjegyzés eltárolásra kerüljön,
+szükségünk van azon információkra, hogy melyik felhasználó szeretne
+megjegyzést írni, melyik {a-caff}-hoz és magára a megjegyzésre.
+Ezeket az információkat megkapva a {a-caff}-kezelő az {a-aa}
+komponenshez fordul, hogy az ellenőrizze, hogy ehhez az adott
+felhasználónak van-e jogosultsága.
+Ennek eredményét elküldi a {a-caff}-kezelőnek a válaszában.
+A {a-caff}-kezelő az eredmény alapján dönt: ha az {a-aa} komponens
+jóváhagyta a műveletet az adott felhasználó számára, akkor a megjegyzést
+a felhasználótól eltárolja az adott {a-caff}-hoz és értesíti a
+felhasználót, hogy a művelet sikeres volt.
+Ha az {a-aa} komponens nem hagyta jóvá a műveletet, akkor a {a-caff}
+kezelő hibát ad vissza.
+
+[#int-comment]
+._Szekvencia diagram {a-caff} fájlhoz megjegyzés hozzáfűzéséről_
+image::int-caff_comment[szekvencia diagram: {a-caff} fájlhoz megjegyzés hozzáfűzése]
+
+==== {a-caff} megjegyzés törlése
+
+A megjegyzés törlése látható a <<int-commentdel>> ábrán.
+A megjegyzés törléséhez tudnunk kell, hogy melyik felhasználó szeretné
+törölni, melyik {a-caff}-hoz tartozó adott megjegyzést.
+Ehhez szükségesek a diagramon is látható adatok.
+A {a-caff}-kezelő az {a-aa} komponens segítségével ellenőrzi, hogy az
+adott felhasználó autentikált-e és hogy törölheti-e az adott
+megjegyzést.
+Ahogy az a felhasználói követelményeknél megfogalmazásra került, a
+felhasználók csak a saját megjegyzéseiket törölhetik, míg az
+adminisztrátor bármelyiket.
+Ennek az ellenőrzésének a kimentele alapján vagy ténylegesen törli a
+megjegyzést a {a-caff}-kezelő és siker tényét közli a válaszban, vagy
+hibával elutasítja a kérést.
+
+[#int-commentdel]
+._Szekvencia diagram {a-caff} fájlhoz tartozó megjegyzés törléséről_
+image::int-caff_comment_del[szekvencia diagram: {a-caff} fájlhoz tartozó megjegyzés törlése]
+
+
+
+== Tesztelési tervek
+
+Az alkalmazástól elvárható, hogy az elvárt funkcionalitást nyújtsa és
+megfeleljen a követelményeknek.
+Ezek ellenőrzésére szolgál a tesztelés.
+
+
+=== Funkcionális tesztelés
+
+A szerveroldali komponenseket a JUnit keretrendszer segítségével fogjuk
+egységtesztelni.
+Mivel egy webalkalmazásról van szó, ezért a funkcióit közvetlen {a-ui}
+teszteléssel is ellenőrizni fogjuk.
+
+
+=== Biztonsági tesztelés
+
+Az alkalmazás statikus analíziséhez a SonarSource megoldását fogjuk
+felhasználni, mely széles körben használható mind a {a-cicd} során, mind
+a fejlesztőkörnyezetben is.
+A SonarSource biztosít ehhez egy kódolási szabványt is, mely a következő
+standardokat is magában foglalja: {a-cert}, {a-owasp}, {a-cwe}.
+Ehhez a SonarSource egy megfelelő osztályozási rendszert is biztosít.
+A _blocked_ és _critical_ hibákat tekintjük olyan hibáknak, melyeket
+mindenképp ki kell javítanunk, a felmerülő további hibákat
+súlyosságuknak megfelelően az idő figyelembevételével oldjuk meg.
+
+
+=== Natív {a-caff} parser tesztelése
+
+A natív {a-caff} parser megfelelő viselkedését egyrészről kézzel
+előállított bemenetekre vizsgáljuk, másrészről váratlan bemenetekre az
+{a-afl} fuzzerrel generált tesztelünk.
+A memóriaszivárgást a valgrind eszközzel ellenőrizzük.
+Cél, hogy a parser semmilyen bemenetre se viselkedjen váratlanul, minden
+helyes {a-caff} fájlt értelmezni tudjon, helytelen {a-caff} fájl
+esetében pedig hibával térjen vissza.
