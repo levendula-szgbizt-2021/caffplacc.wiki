@@ -530,7 +530,7 @@ kezelő hibát ad vissza.
 
 [#int-comment]
 ._Szekvencia diagram {a-caff} fájlhoz megjegyzés hozzáfűzéséről_
-image::int-caff_comment.png[szekvencia diagram: {a-caff} fájlhoz megjegyzés hozzáfűzése]
+image::int-comment.png[szekvencia diagram: {a-caff} fájlhoz megjegyzés hozzáfűzése]
 
 ==== {a-caff} megjegyzés törlése
 
@@ -550,7 +550,7 @@ hibával elutasítja a kérést.
 
 [#int-commentdel]
 ._Szekvencia diagram {a-caff} fájlhoz tartozó megjegyzés törléséről_
-image::int-caff_comment_del.png[szekvencia diagram: {a-caff} fájlhoz tartozó megjegyzés törlése]
+image::int-comment_del.png[szekvencia diagram: {a-caff} fájlhoz tartozó megjegyzés törlése]
 
 
 
