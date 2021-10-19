@@ -445,7 +445,7 @@ visszatér.
 
 [#int-reg]
 ._Szekvencia diagram felhasználó regisztrációjáról_
-image::int-reg[szekvencia diagram: regisztráció]
+image::int-reg.png[szekvencia diagram: regisztráció]
 
 ==== {a-caff} feltöltés
 
@@ -460,7 +460,7 @@ Ha az autentikáció sikertelen volt, akkor hiba üzenettel tér vissza.
 
 [#int-up]
 ._Szekvencia diagram {a-caff} feltöltéséről_
-image::int-caff_up[szekvencia diagram: {a-caff} feltöltés]
+image::int-caff_up.png[szekvencia diagram: {a-caff} feltöltés]
 
 ==== {a-caff} letöltés
 
@@ -477,7 +477,7 @@ műveletet, akkor a {a-caff} kezelő hibát ad vissza.
 
 [#int-down]
 ._Szekvencia diagram {a-caff} letöltéséről_
-image::int-caff_down[szekvencia diagram: {a-caff} letöltés]
+image::int-caff_down.png[szekvencia diagram: {a-caff} letöltés]
 
 ==== {a-caff} lekérdezés
 
@@ -493,7 +493,7 @@ Helytelen autentikációs adatok esetén egyből hibával tér vissza.
 
 [#int-query]
 ._Szekvencia diagram {a-caff} lekérdezéséről_
-image::int-caff_query[szekvencia diagram: {a-caff} lekérdezés]
+image::int-caff_query.png[szekvencia diagram: {a-caff} lekérdezés]
 
 ==== {a-caff} törlés
 
@@ -508,7 +508,7 @@ Egyébként (sikertelen autentikáció esetén) hibával tér vissza.
 
 [#int-del]
 ._Szekvencia diagram {a-caff} törléséről_
-image::int-caff_del[szekvencia diagram: {a-caff} törlés]
+image::int-caff_del.png[szekvencia diagram: {a-caff} törlés]
 
 ==== {a-caff} megjegyzés hozzáfűzése
 
@@ -530,7 +530,7 @@ kezelő hibát ad vissza.
 
 [#int-comment]
 ._Szekvencia diagram {a-caff} fájlhoz megjegyzés hozzáfűzéséről_
-image::int-caff_comment[szekvencia diagram: {a-caff} fájlhoz megjegyzés hozzáfűzése]
+image::int-caff_comment.png[szekvencia diagram: {a-caff} fájlhoz megjegyzés hozzáfűzése]
 
 ==== {a-caff} megjegyzés törlése
 
@@ -550,7 +550,7 @@ hibával elutasítja a kérést.
 
 [#int-commentdel]
 ._Szekvencia diagram {a-caff} fájlhoz tartozó megjegyzés törléséről_
-image::int-caff_comment_del[szekvencia diagram: {a-caff} fájlhoz tartozó megjegyzés törlése]
+image::int-caff_comment_del.png[szekvencia diagram: {a-caff} fájlhoz tartozó megjegyzés törlése]
 
 
 
