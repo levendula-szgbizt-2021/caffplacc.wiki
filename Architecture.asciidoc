@@ -344,9 +344,9 @@ ellenőrizni kell, különös tekintettel az alábbi támadási típusokra:
 == Architektúra tervek
 
 A követelmények ismeretében a rendszer struktúrája megtervezhető.
-A rendszer struktúráját a <<comp>> komponens {a-uml} diagramja ábrázolja
-(UMLsec kiterjesztéssel), továbbá viselkedését szekvencia diagramokon
-szemléltetjük.
+A rendszer struktúráját az <<comp>> komponens {a-uml} diagramja
+ábrázolja (UMLsec kiterjesztéssel), továbbá viselkedését szekvencia
+diagramokon szemléltetjük.
 
 [#comp]
 ._A rendszer komponens diagramja_
@@ -452,7 +452,7 @@ image::int-reg.png[szekvencia diagram: regisztráció]
 
 ==== Bejelentkezés
 
-A bejelentkezés folyamata a <<int-login>> ábrán látható.
+A bejelentkezés folyamata az <<int-login>> ábrán látható.
 A felhasználó a felhasználónév - jelszó párost autentikációs tokenre
 váltja a felhasználói adatkezelő segítségével.
 Az adatkezelő ellenőrzi a felhasználó létezését, illetve az adatok
@@ -467,7 +467,7 @@ image::int-login.png[szekvencia diagram: bejelentkezés]
 
 ==== Felhasználói adat lekérdezése
 
-A felhasználói adatok lekérdezése a <<int-user_query>> ábrán látható.
+A felhasználói adatok lekérdezése az <<int-user_query>> ábrán látható.
 A felhasználó felől érkezik egy adatlekérdezési kérés, illetve a
 header-ben lévő autentikációs token.
 Elsőként a token ellenőrzése történik meg, amennyiben az megfelelő, a
@@ -482,7 +482,7 @@ image::int-user_query.png[szekvencia diagram: felhasználói adat lekérdezése]
 
 ==== Felhasználói adat módosítása
 
-A felhasználói adatok módosítása a <<int-user_mod>> ábrán látható.
+A felhasználói adatok módosítása az <<int-user_mod>> ábrán látható.
 A felhasználó felől érkezik egy adatmódosítási kérés, illetve a
 header-ben lévő autentikációs token (`fhAdat`).
 Elsőként a token ellenőrzése történik meg, amennyiben az megfelelő, a
@@ -498,7 +498,7 @@ image::int-user_mod.png[szekvencia diagram: felhasználói adat módosítása]
 
 ==== Felhasználó törlése
 
-A felhasználó törlése a <<int-user_del>> ábrán látható.
+A felhasználó törlése az <<int-user_del>> ábrán látható.
 A felhasználó felől érkezik egy felhasználó törlésére vonatkozó kérés,
 illetve a header-ben lévő autentikációs token.
 Elsőként a token ellenőrzése történik meg, amennyiben az megfelelő, a
@@ -514,7 +514,7 @@ image::int-user_del.png[szekvencia diagram: felhasználó törlése]
 
 ==== {a-caff} feltöltés
 
-{a-caff} fájlok feltöltése a <<int-caff_up>> ábrán látható.
+{a-caff} fájlok feltöltése az <<int-caff_up>> ábrán látható.
 A kérésben a fájl és a felhasználót azonosító adatok találhatóak, ez
 utóbbiakat a {a-caff} kezelő az autentikációs és autorizációs ({a-aa})
 komponens segítségével ellenőrzi.
@@ -529,7 +529,8 @@ image::int-caff_up.png[szekvencia diagram: {a-caff} feltöltés]
 
 ==== {a-caff} letöltés
 
-Egy {a-caff} letöltésének a menetét a <<int-caff_down>> ábra mutatja be.
+Egy {a-caff} letöltésének a menetét az <<int-caff_down>> ábra mutatja
+be.
 A {a-caff} kezelőnek tudni kell, hogy melyik felhasználó melyik {a-caff}
 fájlt szeretné letölteni.
 Ezen információt megkapva a {a-caff} kezelő az {a-aa} komponenshez
@@ -578,8 +579,8 @@ image::int-caff_del.png[szekvencia diagram: {a-caff} törlés]
 
 ==== {a-caff} megjegyzés hozzáfűzése
 
-A <<int-caff_comment>> ábrán látható egy {a-caff}-hoz történő megjegyzés
-írásának folyamata.
+Az <<int-caff_comment>> ábrán látható egy {a-caff}-hoz történő
+megjegyzés írásának folyamata.
 Ahhoz, hogy a {a-caff}-hoz fűzött megjegyzés eltárolásra kerüljön,
 szükségünk van azon információkra, hogy melyik felhasználó szeretne
 megjegyzést írni, melyik {a-caff}-hoz és magára a megjegyzésre.
@@ -600,7 +601,7 @@ image::int-caff_comment.png[szekvencia diagram: {a-caff} fájlhoz megjegyzés ho
 
 ==== {a-caff} megjegyzés törlése
 
-A megjegyzés törlése látható a <<int-caff_comment_del>> ábrán.
+A megjegyzés törlése látható az <<int-caff_comment_del>> ábrán.
 A megjegyzés törléséhez tudnunk kell, hogy melyik felhasználó szeretné
 törölni, melyik {a-caff}-hoz tartozó adott megjegyzést.
 Ehhez szükségesek a diagramon is látható adatok.
