@@ -4,6 +4,7 @@ Levendula csapat <levendula-szgbizt@bp99.eu>
 :lang: hu
 :url-repo: https://github.com/levendula-szgbizt-2021/caffplacc
 :toc-title: Tartalomjegyzék
+:xrefstyle: short
 :sectnums:
 :sectnumslevels: 5
 :toc:
