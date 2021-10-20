@@ -356,7 +356,7 @@ image::comp.png[komponens diagram]
 
 A rendszer több komponensből áll, amiket komponens diagram ábrán
 szemléltetünk.
-A rendszer összesen 10 interfészt nyújt a felhasználók számára:
+A rendszer összesen 11 interfészt nyújt a felhasználók számára:
 
 *Felhasználói fiók létrehozása*::
   Ezen az interfészen keresztül tudnak az oldal regisztrálatlan
@@ -388,6 +388,8 @@ A rendszer összesen 10 interfészt nyújt a felhasználók számára:
 *{a-caff}-hoz tartozó hozzászólás törlése*::
   Ezen az interfészen keresztül tudja az adminisztrátor törölni a
   {a-caff}-okhoz tartozó hozzászólásokat.
+*CAFF törlése:*::
+  Ezen az interfészen keresztül lehet CAFF-ot letörölni.
 
 A felhasználói és személyes adatokat a felhasználói adatbázisban
 tároljuk.
