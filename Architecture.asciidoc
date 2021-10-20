@@ -388,8 +388,8 @@ A rendszer összesen 11 interfészt nyújt a felhasználók számára:
 *{a-caff}-hoz tartozó hozzászólás törlése*::
   Ezen az interfészen keresztül tudja az adminisztrátor törölni a
   {a-caff}-okhoz tartozó hozzászólásokat.
-*CAFF törlése:*::
-  Ezen az interfészen keresztül lehet CAFF-ot letörölni.
+*{a-caff} törlése:*::
+  Ezen az interfészen keresztül lehet {a-caff}-ot letörölni.
 
 A felhasználói és személyes adatokat a felhasználói adatbázisban
 tároljuk.
