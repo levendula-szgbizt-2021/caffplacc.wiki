@@ -8,4 +8,5 @@ Levendula csapat <levendula-szgbizt@bp99.eu>
 
 == Feladatbeadások
 
-* link:Architecture[architektúra terv]
+* link:Architecture[architektúra terv] (considered submitted as of
+  `2fe8644`, tagged `architecture`)
