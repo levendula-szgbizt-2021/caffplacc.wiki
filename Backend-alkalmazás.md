@@ -53,7 +53,49 @@ Ebben a modulban található az API modul által leírt végpontok megvalósít�
 A modulban található még az application.yml konfigurációs fájl és a migrációhoz szükséges xml fájlok.
 
 ## caffplacc-caffutil
-TODO
+
+Ez a modul valósítja meg a Java alapú backend alkalmazás és a natív CAFF
+parser közötti interfészt.
+
+A `CaffUtil` nevű Java interfész egyetlen `parse` metódust tartalmaz,
+amely egy `byte` tömböt (lényegében bináris adatot) kap paraméterül és
+egy `Caff` objektummal tér vissza, amely a bemenet parsolálásának
+eredménye.
+A `Caff` osztály mezői tükrözik a CAFF fájlokban leírt adatokat.
+Egy további, `gif` mezőben kerül tárolásra bináris adatként a CAFFból
+kapott GIF formátumú kép.
+
+A modul két implementációt is nyújt a natív komponenssel való
+kommunikációra:
+
+- JNA (Java Native Access) alapú implementáció (ajánlott)
+
+  * a JNI-re épített JNA könyvtár segítségével közvetlenül a natív
+    `libcaff` könyvtárat használja
+  * a `lib` subpackageben találhatók a JNA mappingek Java és natív kód
+    között (pl. a `CaffLibrary.Caff` osztály a C-s `struct caff` Java
+    reprezentációja)
+  * a `data` subpackage `ConversionUtil` osztálya felelős a mapelt
+    struktúrák Javaból kényelmesen való használatának lehetővé tételére
+    – a `ConversionUtil#toCaff` egy `CaffLibrary.Caff` mapelt
+    objektumból csinál egy külső felhasználásra nyújtott `Caff`
+    objektumot, amely tartalmazza a `gif` mezőt is
+  * → `CaffJnaParser.java`
+
+- `Runtime` `Process` hívás alapú implementáció (primitív, nem javasolt)
+
+  * a `caff` bináris `PATH`ban léte szükséges hozzá
+  * egyszerűen a bináris `-v` (verbose) opcióval való meghívásának a
+    bemenetét értelmezi
+  * mivel ez a kimenet debuggingra és nem feldolgozásra készült, a
+    parsolása nem túl robusztus és csak töredék információk nyerhetők ki
+  * mindemellett a GIFfé tömörített kimenet maradéktalanul megkapható
+    ezzel az implementációval is
+  * → `CaffShellParser.java`
+
+**Mivel ez a modul valamilyen módon igényli vagy a `caff` bináris
+elérhetőségét, vagy a `libcaff` könyvtárat, a benne foglalt kód
+futtatására valószínűleg csak UNIX/Linux platformon van lehetőség.**
 
 # Biztonság és logolás
 Az alkalmazásban authentikációra és authorizációra rövid lejáratú JWT tokeneket használunk, melyeket refresh tokenek segítségével lehet megújítani. A refresh tokeneket backend oldalon adatbázisban tároljuk. A WebSecurityConfiguration konfigurációs osztály @EnableWebSecurity annotációja segítségével engedélyezzük a SpringSecurityt az alkalmazásban. A confugire metódusban állítjuk be, hogy a swaggeres leírás, illetve az authentikácihoz szükséges végpontok legyenek mindenki számára elérhetők. Itt állítjuk be, hogy a kérések authentikációjához a JwtRequestFilter osztályt használja, jelszavak titkosításához pedig a BCryptPasswordEncodert.
@@ -98,5 +140,53 @@ A tesztek írás során volt olyan alkalom, amikor a teszt eredmény rávilágí
 Egy másik eset volt, amikor a teszt arra világított rá, hogy az általunk használt a felhasználó adatait módosító kérésében mégsem lehet null értéken hagyni a jelszót, ha nem azt szeretnénk megváltoztatni, mivel a jelszót ellenőrző osztály hibát dobott, hogy a null értékű jelszó nem felel meg az általunk megadott a jelszóra vonatkozó kritériumoknak. Ezt felismerve a megfelelő annotációkat jó helyeken elhelyezve meg tudtuk oldani a problémát.
 
 # Telepítési útmutató
-TODO
 
+Ahogy a repository READMEje is írja, a preferált megoldás a Docker
+image építése és használata.
+
+Természetesen lehetőség van közvetlenül is telepíteni és futtatni az
+alkalmazást.
+
+## Docker
+
+A backend alkalmazás Docker imagének előállításához a `jib` Maven
+plugint használjuk, azonban ez úgy van konfigurálva, hogy egy
+`caffplacc-base` nevű imagere alapoz (amely egy olyan JDK 11 image,
+amely előre telepítve tartalmazza a szükséges függőségeket a
+`caffplacc-backend-caffutil` modulhoz).
+A procedúra tehát a következő két lépésből áll:
+
+1. `caffplacc-base` image előállítása  
+   A fő repo gyökeréből
+   ```
+   $ docker build -t caffplacc-base .
+   ```
+
+2. `caffplacc-backend` image előállítása  
+   A `caffplacc-backend/` repo gyökeréből
+   ```
+   $ ./mwnv clean install # mindent lefordít és telepít a helyi Maven registrybe
+   $ ./mwvn -pl caffplacc-backend-core jib:dockerBuild # előállítja az imaget
+   ```
+
+Ezek után egy új `caffplacc-backend` image alapú Docker container
+futtatásával használható a backend alkalmazás.
+
+## Manuális
+
+Először bizonyosodjunk meg róla, hogy a `caffplacc-backend-caffutil`
+modul függőségei elérhetőek a gépen (`libjpeg`, `ImageMagick6` (wand
+is), `libciff`, `libcaff`).
+
+Ezután a `caffplacc-backend/` repoból:
+
+```
+$ ./mwnv clean install
+```
+
+Az alkalmazás futtatásához:
+
+```
+$ ./mvnw -pl caffplacc-backend-core exec:java \
+    -Dexec.mainClass=hu.bme.szgbizt.levendula.caffplacc.CaffplaccApplication
+```
