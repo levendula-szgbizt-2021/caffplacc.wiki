@@ -105,6 +105,8 @@ A JWT token a frontend felől authentikációs headerben érkezik bearer tokenk�
 
 A szerepkörök authorizációja Controller szinten történik. Ekkor már megtörtént a token validációja, most jön a szerepkör ellenőrzés. Itt az egyes RestController osztályokon, vagy akár azok metódusain elhelyezett @PreAuthorize(ROLE) segítségével engedhetjük be, vagy utasíthatjuk el az adott szerepkörrel rendelkező felhasználót. Ennek segítségével az AdminUserController metódusaihoz nem férhet hozzá olyan felhasználó, aki csak ROLE_USER szerepkörrel rendelkezik.
 
+A műveletek logolása az üzleti logikát megvalósító Service osztályokban történik. A logoláshoz @Slf4j-t használunk, a logfájlok helyét az application.yml konfigurációs fájl segítségével lehet megadni. Alapértelmezetten a core modul logs mappájában találhatóak.
+
 # Api leírás
 Az API végpontok leírására Swaggert használtunk. A backend indítása után a generált Docket segítségével lehet a legjobban eligazodni a végpontokon.
 A főbb végpontok:
