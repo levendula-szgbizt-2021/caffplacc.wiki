@@ -26,28 +26,36 @@ A modulok:
 Ebben a modulban egy REST-es API leírás található mindazon osztályokkal (DTO) kiegészítve, amik a kliensalkalmazás felé adatot küldenek, vagy fogadnak.
 Az **animation csomag**ban található az "api/anim" végpontok leírása, ezen keresztül lehet animációt lekérni, létrehozni, címet módosítani, kommentelni, kommentet módosítani, törölni. Itt található még minden hozzá tartozó DTO.
 
-Az **exception csomag**ban a saját kivételkezelő osztályunk által dobott CaffplaccException osztályai találhatóak. Ennek segítségével a backenden dobott 400-as hibákat a frontend szintén 400-ként látja, a megfelelő hibaüzenettel együtt. Ennek segítségével megfelelő hibakódot és üzenetet képes megjeleníteni a felhasználó felé is.
+- Az **exception csomag**ban a saját kivételkezelő osztályunk által dobott CaffplaccException osztályai találhatóak. Ennek segítségével a backenden dobott 400-as hibákat a frontend szintén 400-ként látja, a megfelelő hibaüzenettel együtt. Ennek segítségével megfelelő hibakódot és üzenetet képes megjeleníteni a felhasználó felé is.
 
-A **login csomag**ban a regisztrációhoz, bejelentkezéshez és a refresh token kezeléshez szükséges végpontok leírása és DTOi találhatóak meg.
+- A **login csomag**ban a regisztrációhoz, bejelentkezéshez és a refresh token kezeléshez szükséges végpontok leírása és DTOi találhatóak meg.
 
-A listázás méretének ésszerű keretek közé szorításához Pageable API-t hoztunk létre. A **paging package**-ben az ehhez szükséges segédosztályok találhatóak meg, többek között egy SwaggerPageable osztály, ami a Swaggeres API leíróban megfelelően jeleníti meg a pageable interfész paramétereit.
+- A listázás méretének ésszerű keretek közé szorításához Pageable API-t hoztunk létre. A **paging package**-ben az ehhez szükséges segédosztályok találhatóak meg, többek között egy SwaggerPageable osztály, ami a Swaggeres API leíróban megfelelően jeleníti meg a pageable interfész paramétereit.
 
-A **user csomag**ban a felhasználók kezeléséhez szükséges végpontok és DTOi találhatóak. Ezen végpontok segítségével képes a felhasználó saját adatainak megtekintésére és módosítására, illetve fiókjának törlésére. Itt találhatóak az admin felhasználók felhasználókezelési végpontjai is, ami segítségével lekérhetik a felhasználók adatait, illetve felhasználói fiókokat hozhatnak létre, módosíthatnak és törölhetnek.
+- A **user csomag**ban a felhasználók kezeléséhez szükséges végpontok és DTOi találhatóak. Ezen végpontok segítségével képes a felhasználó saját adatainak megtekintésére és módosítására, illetve fiókjának törlésére. Itt találhatóak az admin felhasználók felhasználókezelési végpontjai is, ami segítségével lekérhetik a felhasználók adatait, illetve felhasználói fiókokat hozhatnak létre, módosíthatnak és törölhetnek.
 
-Végül a **validation csomag**ban található az a saját validator annotáció, ami a jelszavak megadásakor ellenőrzi, hogy a jelszó megfelel-e az alábbi kritériumoknak: Legalább 8 karakter, Tartalmaz kisbetűt, Tartalmaz nagybetűt, Tartalmaz számot.
+- Végül a **validation csomag**ban található az a saját validator annotáció, ami a jelszavak megadásakor ellenőrzi, hogy a jelszó megfelel-e az alábbi kritériumoknak: Legalább 8 karakter, Tartalmaz kisbetűt, Tartalmaz nagybetűt, Tartalmaz számot.
 Fontos, hogy a felhasználói adatok módosításakor se lehessen ettől eltérő jelszót megadni, így ezekben az esetekben is ellenőrizzük ezen feltételek teljesülését. Mivel ezekben a DTOk-ban a null értéken hagyott mező nem változik, ezért a validátor null esetén is helyesnek ítéli a jelszót. Hogy ez ne okozzon problémát, azokban az esetekben amikor kötelező jelszó kitöltése (pl. regisztrációkor, vagy bejelentkezéskor), egy @NotEmpty annotáció is kerül a mezőre.
 
 ## caffplacc-core
-Ebben a modulban található az API modul által leírt végpontok megvalósítása RestControllerként, az üzleti logika implementációja, az entitások és repositoryk megvalósítása, a kivételkezelés, az authentikáció és authorizáció kezelése és a konfigurációk.
+Ebben a modulban található az API modul által leírt végpontok megvalósítása RestControllerként, az üzleti logika implementációja, az entitások és repositoryk megvalósítása, a kivételkezelés, az authentikáció és authorizáció kezelése és a konfigurációk. Itt található továbbá a CaffplaccApplication nevet viselő, @SpringBootApplication-nel annotált osztály, amiben az alkalmazás run függvénye kerül meghívásra.
 
-A configuration csomagban található többek között a kivételkezelő, a Swaggeres APIleíráshoz szükséges konfiguráció és a Spring Security beállításait kezelő WebSecurityConfiguration osztály.
+- A configuration csomagban található többek között a kivételkezelő, a Swaggeres APIleíráshoz szükséges konfiguráció és a Spring Security beállításait kezelő WebSecurityConfiguration osztály.
 
-A data csomagban az entitások és JPA repositoryk találhatóak.
+- A data csomagban az entitások és JPA repositoryk találhatóak.
 
+- A presentation csomagban lettek implementálva a REST kontroller osztályok, illetve itt találhatóak az entitás-dto leképezéshez használt mapper interfészek. Utóbbiak implementációi a Mapstruct csomag segítségével build során generálódnak.
+
+- A security csomagban találhatóak a regisztrációt, bejelentkezést és tokenfrissítést kezelő osztályok. Ezekről bővebben a következő fejezetben.
+
+- A service csomagban az alkalmazás lényegi üzleti logikájának implementációja található Service osztályok képében.
+
+A modulban található még az application.yml konfigurációs fájl és a migrációhoz szükséges xml fájlok.
 
 ## caffplacc-caffutil
+TODO
 
-# Biztonság
+# Biztonság és logolás
 
 # Api leírás
 
