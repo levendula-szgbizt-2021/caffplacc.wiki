@@ -1,0 +1,57 @@
+= `caffplacc` natív komponens
+Levendula csapat <levendula-szgbizt@bp99.eu>
+:description: A `caffplacc` projekt natív komponenseinek dokumentációja
+:lang: hu
+:url-repo: https://github.com/levendula-szgbizt-2021/caffplacc
+:toc:
+:toclevels: 3
+:max-width: 40em
+:figure-caption: Ábra
+:imagesdir: img/
+:a-afl: pass:[<abbr title="American Fuzzy Loop">AFL</abbr>]
+:a-caff: pass:[<abbr title="CrySyS Animated File Format">CAFF</abbr>]
+:a-ciff: pass:[<abbr title="CrySyS Image File Format">CIFF</abbr>]
+:a-gif: pass:[<abbr title="Graphics Interchange Format">GIF</abbr>]
+:a-jpeg: pass:[<abbr title="Joint Photographic Experts Group">JPEG</abbr>]
+
+
+== Összefoglalás
+
+A natív komponensek két részben készültek el.
+Az első, ``libciff``nak nevezett C könyvtár felelős {a-ciff} fájlok
+parsoláért, míg a második könyvtár, a `libcaff` az előbbire építve képes
+{a-caff} fájlokat feldolgozni.
+
+Mindkét könyvtárhoz tartozik egy szöveges felületű bináris is, melyek
+a könyvtárat használva {a-ciff} esetén egy {a-jpeg}-tömörített kimenetet
+generálnak, {a-caff} esetén pedig {a-gif}et.
+
+Mindkét könyvtár a lehető legportabilisebb módon lett implementálva
+(különös tekintettel az endianness problémákra), azonban csak UNIX/Linux
+platformokon lett tesztelve.
+Sajnos a Windows alapú környezetek sokszor merőben más könyvtárakat
+nyújtanak, ami miatt jó eséllyel jelenegi formájukban Windows alatt nem
+használhatóak a könyvtárak és programok.
+
+
+== Man dokmentumok
+
+Mindkét könyvtárhoz készültek UNIX `man` oldalak, illetve a futtatható
+binárisokhoz is.
+Emiatt ezen wiki oldalon nem részletezzük a könyvtárak programozói
+interfészét vagy a binárisok használatát – ehelyett a `man` oldalak az
+OpenBSD `mandoc` eszközével _Markdown_ formátumúra lettek konvertálva és
+felkerültek ide, a _GitHub_ wiki oldalak közé:
+
+* CiffLibrary[`ciff.3`], CiffCli[`ciff.1`]
+* CaffLibrary[`caff.3`], CaffCli[`caff.1`]
+
+
+== Tesztelés
+
+TODO
+
+
+== Fordítás és futtatás
+
+TODO
