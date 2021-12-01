@@ -17,8 +17,26 @@ Az alkalmazás egy dockerizált PostgreSQL relációs adatbázist használ. A te
 Ezek segítségével tehát létrejöttek az entitások és az adatbázis.
 
 # Modulok
-maven, parent
-caffplacc-api
+
+Az alkalmazás maven modulokra lett bontva a funkciók és függőségek megfelelő szétválasztása, valamint a kód könnyebb kezelhetősége, olvashatósága érdekében. A modulokat egy parent pom fájl kapcsolja össze, itt találhatóak a főbb függőségek és plugin konfigurációk.
+
+A modulok:
+## caffplacc-api
+
+Ebben a modulban egy REST-es API leírás található mindazon osztályokkal (DTO) kiegészítve, amik a kliensalkalmazás felé adatot küldenek, vagy fogadnak.
+Az animation package-ben található az "api/anim" végpontok leírása, ezen keresztül lehet animációt lekérni, létrehozni, címet módosítani, kommentelni, kommentet módosítani, törölni. Itt található még minden hozzá tartozó DTO.
+
+Az exception package-ben a saját kivételkezelő osztályunk által dobott CaffplaccException osztályai találhatóak. Ennek segítségével a backenden dobott 400-as hibákat a frontend szintén 400-ként látja, a megfelelő hibaüzenettel együtt. Ennek segítségével megfelelő hibakódot és üzenetet képes megjeleníteni a felhasználó felé is.
+
+A login package-ben a regisztrációhoz, bejelentkezéshez és a refresh token kezeléshez szükséges végpontok leírása és DTOi találhatóak meg.
+
+A listázás méretének ésszerű keretek közé szorításához Pageable API-t hoztunk létre. A paging package-ben az ehhez szükséges segédosztályok találhatóak meg, többek között egy SwaggerPageable osztály, ami a Swaggeres API leíróban megfelelően jeleníti meg a pageable interfész paramétereit.
+
+A user package-ben a felhasználók kezeléséhez szükséges végpontok és DTOi találhatóak. Ezen végpontok segítségével képes a felhasználó saját adatainak megtekintésére és módosítására, illetve fiókjának törlésére. Itt találhatóak az admin felhasználók felhasználókezelési végpontjai is, ami segítségével lekérhetik a felhasználók adatait, illetve felhasználói fiókokat hozhatnak létre, módosíthatnak és törölhetnek.
+
+Végül a validation package-ben található az a saját validator annotáció, ami a jelszavak megadásakor ellenőrzi, hogy a jelszó megfelel-e az alábbi kritériumoknak: Legalább 8 karakter, Tartalmaz kisbetűt, Tartalmaz nagybetűt, Tartalmaz számot.
+Fontos, hogy a felhasználói adatok módosításakor se lehessen ettől eltérő jelszót megadni, így ezekben az esetekben is ellenőrizzük ezen feltételek teljesülését. Mivel ezekben a DTOk-ban a null értéken hagyott mező nem változik, ezért a validátor null esetén is helyesnek ítéli a jelszót. Hogy ez ne okozzon problémát, azokban az esetekben amikor kötelező jelszó kitöltése (pl. regisztrációkor, vagy bejelentkezéskor), egy @NotEmpty annotáció is kerül a mezőre.
+
 caffplacc-core
 caffplacc-extra!!TODO
 
