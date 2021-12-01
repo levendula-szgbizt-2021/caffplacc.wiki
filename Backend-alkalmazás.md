@@ -56,10 +56,24 @@ A modulban található még az application.yml konfigurációs fájl és a migr�
 TODO
 
 # Biztonság és logolás
+Az alkalmazásban authentikációra és authorizációra rövid lejáratú JWT tokeneket használunk, melyeket refresh tokenek segítségével lehet megújítani. A refresh tokeneket backend oldalon adatbázisban tároljuk. A WebSecurityConfiguration konfigurációs osztály @EnableWebSecurity annotációja segítségével engedélyezzük a SpringSecurityt az alkalmazásban. A confugire metódusban állítjuk be, hogy a swaggeres leírás, illetve az authentikácihoz szükséges végpontok legyenek mindenki számára elérhetők. Itt állítjuk be, hogy a kérések authentikációjához a JwtRequestFilter osztályt használja, jelszavak titkosításához pedig a BCryptPasswordEncodert.
+Az authentikációs kontroller is a security csomagban található, ide futnak be a kliens felől a kérések. Ezek után a SaveUserService osztályban megtörténik a kért művelet, új felhasználó mentése, bejelentkezés, vagy tokenfrissítés.
+
+A JWT token a frontend felől authentikációs headerben érkezik bearer tokenként küldve. Az elejéről leszedve a 'Bearer ' tagot, megkapjuk a tokent. A JwtTokenUtil osztály segítségével kiolvassuk ebből a token validációjához szükséges dolgokat. Bejelentkezéskor szintén a JwtTokenUtil segítségével generálunk tokent és refresh tokent.
+
+A szerepkörök authorizációja Controller szinten történik. Ekkor már megtörtént a token validációja, most jön a szerepkör ellenőrzés. Itt az egyes RestController osztályokon, vagy akár azok metódusain elhelyezett @PreAuthorize(ROLE) segítségével engedhetjük be, vagy utasíthatjuk el az adott szerepkörrel rendelkező felhasználót. Ennek segítségével az AdminUserController metódusaihoz nem férhet hozzá olyan felhasználó, aki csak ROLE_USER szerepkörrel rendelkezik.
 
 # Api leírás
+Az API végpontok leírására Swaggert használtunk. A backend indítása után a generált Docket segítségével lehet a legjobban eligazodni a végpontokon.
+A főbb végpontok:
+-/api/anim - az animációk és azok kommentjeinek kezelésére
+-/api/auth - a regisztráció, bejelentkezés és tokenfrissítés műveletek
+-/api/admin/settings - az adminisztrátorok felhasználókezelése
+-/api/user/settings - a felhasználó saját adatainak kezelésére
 
 # Tesztelés
+TODO
 
 # Telepítési útmutató
+TODO
 
