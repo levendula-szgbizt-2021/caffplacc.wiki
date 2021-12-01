@@ -43,8 +43,8 @@ interfészét vagy a binárisok használatát – ehelyett a `man` oldalak az
 OpenBSD `mandoc` eszközével _Markdown_ formátumúra lettek konvertálva és
 felkerültek ide, a _GitHub_ wiki oldalak közé:
 
-* CiffLibrary[`ciff.3`], CiffCli[`ciff.1`]
-* CaffLibrary[`caff.3`], CaffCli[`caff.1`]
+* link:CiffLibrary[`ciff.3`], link:CiffCli[`ciff.1`]
+* link:CaffLibrary[`caff.3`], link:CaffCli[`caff.1`]
 
 
 == Tesztelés
