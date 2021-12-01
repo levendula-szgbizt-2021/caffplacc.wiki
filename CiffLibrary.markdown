@@ -85,7 +85,7 @@ but the destination must be pre-allocated and
 **ciff\_dump\_header**()
 and
 **ciff\_dump\_pixels**()
-are indented for debugging purposes: they dump the header and the body
+are intended for debugging purposes: they dump the header and the body
 (contents) of the ciff, respectively, to the given stream.
 
 To get an image which can be displayed in conventional viewers, use

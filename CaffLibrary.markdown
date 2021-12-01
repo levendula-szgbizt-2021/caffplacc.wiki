@@ -77,7 +77,7 @@ but the destination must be pre-allocated and
 &#180;d by the caller.
 
 **caff\_dump\_info**()
-is indented for debugging purposes: it dumps the non-content related
+is intended for debugging purposes: it dumps the non-content related
 data of the CAFF to the given stream.
 
 To get an image which can be displayed in conventional viewers, use
