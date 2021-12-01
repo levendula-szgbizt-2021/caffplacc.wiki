@@ -3,14 +3,11 @@ Levendula csapat <levendula-szgbizt@bp99.eu>
 :description: A `caffplacc` projekt natív komponenseinek dokumentációja
 :lang: hu
 :url-repo: https://github.com/levendula-szgbizt-2021/caffplacc
-:toc:
-:toclevels: 3
 :max-width: 40em
-:figure-caption: Ábra
-:imagesdir: img/
 :a-afl: pass:[<abbr title="American Fuzzy Loop">AFL</abbr>]
 :a-caff: pass:[<abbr title="CrySyS Animated File Format">CAFF</abbr>]
 :a-ciff: pass:[<abbr title="CrySyS Image File Format">CIFF</abbr>]
+:a-cli: pass:[<abbr title="Command Line Interface">CLI</abbr>]
 :a-gif: pass:[<abbr title="Graphics Interchange Format">GIF</abbr>]
 :a-jpeg: pass:[<abbr title="Joint Photographic Experts Group">JPEG</abbr>]
 
@@ -32,9 +29,10 @@ platformokon lett tesztelve.
 Sajnos a Windows alapú környezetek sokszor merőben más könyvtárakat
 nyújtanak, ami miatt jó eséllyel jelenegi formájukban Windows alatt nem
 használhatóak a könyvtárak és programok.
+Az implementáció egyébként igyekszik a C99 standardnak megfelelni.
 
 
-== Man dokmentumok
+== `man` oldalak
 
 Mindkét könyvtárhoz készültek UNIX `man` oldalak, illetve a futtatható
 binárisokhoz is.
@@ -49,9 +47,75 @@ felkerültek ide, a _GitHub_ wiki oldalak közé:
 
 == Tesztelés
 
-TODO
+A `libciff` és `libcaff` könyvtárak nagy odafigyeléssel, lehetőség
+szerint defenzív programozással lettek fejlesztve – ahol csak
+kell/lehet, bounds checking történik a kódban, elkerüljük azt, hogy
+írásra vagy olvasásra kerülhessen allokálatlan memória, stb.
+
+Egyébként figyelembe vettük fordítás során a compiler (`clang`)
+által adott statikus analízis eredményeket és több alkalommal ezeknek
+megfelelően lett korriálva a kód.
+
+A lentebbiekben részletezett egyedi tesztelés mellett {a-afl}
+segítségével fuzzoltuk is a könyvtárakat (a {a-cli}ken keresztül).
+A fuzzinghoz lényegében a repok `test/fuzz/` könyvtárában csak egy
+`make` parancsot kell kiadni.
+
+A fuzzing egyik könyvtár esetén sem okoz crasheket.
+A fejlesztés során tapasztaltunk ilyesmit – az így felfedezett hibák
+azóta javításra kerültek.
+
+Végül mindkét könyvtárnál ({a-cli}t) ellenőriztük, nincs-e memória
+szivárgás, _Valgrind_ segítségével.
+A `libciff` esetén semmi probléma nincs.
+A `libcaff` sem szivárogtat memóriát önmagában, de úgy tűnik, az
+`ImageMagick`, amit a {a-gif}-tömörításhez használ, nem teljesen
+hibátlan e téren.
+Ezen természetesen nem tudtunk javítani.
+
+=== `libciff`
+
+A megfelelő működés ellenőrzésére szükség volt teszt fájlokra, melyeket
+a `ciff` repo `test/` könyvtárban található `gentest` és `genbadtest`
+_Perl_ scriptekkel generáltunk.
+Mindkét script tartalmaz `pod` dokumentációt, használata a `-h`
+opcióval való futtatással megismerhető.
+
+Ezekre, illetve egy `TestUtil` nevű _Perl_ könyvtárra támaszkodva egy
+saját primitív teszt keretrendszerrel teszteltük a könyvtárat.
+
+A `test/` könyvtárban szereplő `Makefile` segítségével futtatható az
+összes `test-` kezdetű script a könyvtárban.
+Ezek jelenleg _Perl_ scriptek, melyek a `gentest` és `genbadtest`
+scriptek, illetve a `TestUtil` segítségével pár egyszerű bemenetre
+ellenőrzik az elvárt működést.
+A tesztek futtatásához egyszerűen a `make` parancsot kell kiadni.
+
+A `ready/` könyvtárban elhelyeztünk egy apró teszt bemenetet is, hogy az
+is kipróbálhassa a könyvtárat, akinek nincs __Perl__je.
+
+A saját keretrendszerünkben írt tesztek mind hiba nélkül futnak.
 
 
-== Fordítás és futtatás
+=== `libcaff`
 
-TODO
+E könyvtár teszteléséhez kaptunk előre gyártott {a-caff} fájlokat,
+melyekkel tesztelni tudtuk az implementációt.
+Ez egyszerűen lényegében ilyen parancsok futtatását jelenti:
+
+----
+$ caff -v -o test.gif 1.caff
+----
+
+Szándékosan egy-egy fontos bájtot kézzel átírva helyes bemenetben
+teszteltük az elvárt működést (a program kezeli a hibát, nem „elszáll”).
+
+
+TODO test framework?
+
+== Fordítás
+
+Erre vonatkozóan mindkét repository `README` fájljában található leírás.
+Lényegében a veterán `make` paranccsal fordíthatók a könyvtárak, majd
+szándék szerint `make install` segítségével telepíthetők (a `PREFIX`
+által megjelölt helyre).
