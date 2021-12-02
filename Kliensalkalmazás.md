@@ -47,3 +47,9 @@ Az alkalmazásban autentikációra és azonosításra rövid lejáratú JWT toke
 
 # Tesztelés:
 Mivel egy kliens alkalmazásról van szó, így nem írtunk Unit teszteket. Ellenben minden funkciót végig teszteltünk kézi UI teszteléssel. Ennél többet nem ítéltünk szükségesnek, hiszen a kliens a végfelhasználó böngészőjében fut, így nem tekinthető biztonságos környezetnek, a kód könnyedén módosítható.
+
+# Futtatás, telepítés
+Az alkalmazás a nodeJS és annak csomagkezelője segítségével (min. 12-es verzió) segítségével fordítható.
+Először adjuk ki a gyökérmappában az `npm install` parancsot. E fejlesztéshez szükségesek az angular-cli eszközei is, ekkor developement módban az `ng serve`paranccsal indíthatjuk el az alkalmazást. A production build előállításához az `npm run build` parancs kiadása szükséges. Az ekkor létrejövő statikus fájlokat egy webszerver segítségével szolgálhatjuk, az alkalmazás feltételezi, hogy a kérések ezen webszerveren keresztül proxyzva vannak a backend alkalmazásszerver felé.
+
+A könnyebb futtatás érdekében Dockerfile is tartozik az alkalmazáshoz, melyet a biztosított docker-compose fájl is használ, ez egy nginx webszervert használ a fájlok hosztolására.
