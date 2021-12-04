@@ -143,6 +143,20 @@ Ahogy korábban említettük az integrációs tesztek az integration mappában t
 A tesztek írás során volt olyan alkalom, amikor a teszt eredmény rávilágított az általunk megírt program hibáira. Ilyen volt például, hogy a felhasználó törlésekor a hozzá tartozó adatokat megfelelő sorrendben kell kitörölni az adatbázisból, hogy ne ütközzünk olyan esetbe, amikor egy másik táblában használva van egy kulcs, mint külső kulcs, de mi szeretnék a hozzá tartozó rekordot törölni. 
 Egy másik eset volt, amikor a teszt arra világított rá, hogy az általunk használt a felhasználó adatait módosító kérésében mégsem lehet null értéken hagyni a jelszót, ha nem azt szeretnénk megváltoztatni, mivel a jelszót ellenőrző osztály hibát dobott, hogy a null értékű jelszó nem felel meg az általunk megadott a jelszóra vonatkozó kritériumoknak. Ezt felismerve a megfelelő annotációkat jó helyeken elhelyezve meg tudtuk oldani a problémát.
 
+## Biztonsági tesztelés
+
+Ahogy azt az architektúra tervben is leírtuk a backend fejlesztése során a SonarSource statikus kódelemezőt használtuk, mely könnyen volt integrálható a CI/CD folyamatba és a tervben említett szabványokat támogatja. Vállalásunk az volt, hogy legalább minden blocked és critical hibát kijavítunk, melyeket szerencsére nem is találta a SonarSource. Pontosabban egy darab bug-ot jelölt meg a rendszer blocker-ként, de az false positive volt. Az AnimationService osztályban, a createAnimationEntity függvény meghívja a natív parser-t, mely a futása során dobhat InterruptedException-t és ezt el is kapjuk egy catch blokkban. Ha a parser egy ilyen kivételt dobott az azt jelenti, hogy megszakadt a működése. Ez a tény a backend szempontjából azt jelenti, hogy a fájl feltöltése nem volt sikeres. Ezt a felhasználó tudtára is hozzuk a catch ágban. A SonarSource viszont megjelölte ezt blocker-ként, mivel magát a kivételt nem kezeltük le szerinte megfelelően. Az alapvető probléma, amit megjelölt a SonarSource az volt, hogy ezt az exception vagy tovább kell dobni, vagy az azt elkapó szálat le kell állítani. Természetesen nálunk egyik megoldás sem jöhetett szóba. Azért, hogy ezzel a később ne legyen gond, a függvényt elláttuk a megfelelő annotációval, így a SonarSource már nem jelöli meg hibaként. Az elemzés során főleg a code smell területén talált hibákat a rendszer, melyekből bizonyosakat ki is javítottunk. Ezek közé tartozott például a nem használt import-ok eltávolítása vagy a API-t leíró metódusok visszatérési értékeinél a wildcard karakterek használatának kerülése. A projekthez tartozó dashboard a … ábrán látható, míg a megmaradt code smell-ek a … ábrán tekinthetőek meg. A 3 megmaradt code smell _TODO_ kommenteket érint, amelyek a natív bekötésének egy másik lehetséges megvalósításánál találhatóak. Később lehet, hogy megpróbáljak elkészíteni ezt a változatot is.
+
+### Security Hotspots 
+
+A SonarSource egy biztonsági ellenőrzés listát is biztosít számunkra, melyben potenciális sérülékenységeket talál, és ezeket átnézve felfedezhetünk hibákat a kódban. A mi esetünkben ez a funkció tényleges sebezhetőséget nem talált, de megemlítünk párat:
+
+ - **CSRF védelem nincs bekapcsolva**: A Spring biztosít védelmet Cross Request Forgery támadások ellen, amit mi nem használtunk, de ez nem jelent gondot, ugyanis nem használunk sütiket az alkalmazás működése során.
+
+ - **Hard-coded credential**: Egy jelszó található a projekt pom.xml fájljaiban, de ez egy developement függőség (h2), hogy ne kelljen developement környezetben is egy éles adatbázist futtatni. Így éles környezetben ez nem sebezhetőség.
+
+ - **Insecure Configuration**: az alkalmazás kivételek stackjeit logolja, de ez nem sebezhetőség, mert a szerverhez a felhasználók nem férnek hozzá
+
 # Telepítési útmutató
 
 Ahogy a repository READMEje is írja, a preferált megoldás a Docker
