@@ -68,8 +68,9 @@ kapott GIF formátumú kép.
 A modul két implementációt is nyújt a natív komponenssel való
 kommunikációra:
 
-- JNA (Java Native Access) alapú implementáció (ajánlott)
+- JNA (Java Native Access) alapú implementáció
 
+  * hatékonyabb, és modernebb megoldás, de különböző platformokon a működése nem garantált
   * a JNI-re épített JNA könyvtár segítségével közvetlenül a natív
     `libcaff` könyvtárat használja
   * a `lib` subpackageben találhatók a JNA mappingek Java és natív kód
@@ -82,13 +83,14 @@ kommunikációra:
     objektumot, amely tartalmazza a `gif` mezőt is
   * → `CaffJnaParser.java`
 
-- `Runtime` `Process` hívás alapú implementáció (primitív, nem javasolt)
+- `Runtime` `Process` hívás alapú implementáció (egyszerűbb, jelenleg ezt használja az alkalmazás)
 
+  * Egyszerűen külön folyamatban hívja meg a natív komponenst, biztosan működik minden platformon ahol a natív komponens
   * a `caff` bináris `PATH`ban léte szükséges hozzá
   * egyszerűen a bináris `-v` (verbose) opcióval való meghívásának a
     bemenetét értelmezi
   * mivel ez a kimenet debuggingra és nem feldolgozásra készült, a
-    parsolása nem túl robusztus és csak töredék információk nyerhetők ki
+    parsolása nem elegáns, és nem minden információ nyerhető ki általa (de ez most az alkalmazás működéséhez elégséges)
   * mindemellett a GIFfé tömörített kimenet maradéktalanul megkapható
     ezzel az implementációval is
   * → `CaffShellParser.java`
