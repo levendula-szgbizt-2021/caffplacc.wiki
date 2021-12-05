@@ -67,8 +67,6 @@ azóta javításra kerültek.
 A fuzzing összefoglaló eredményei megtalálhatók a repok `doc/`
 alkönyvtárában is (olyan táblázatos formában, amilyet az {a-afl} nyújt).
 
-**TODO ciff fuzzing results**
-
 Végül mindkét könyvtárnál ({a-cli}t) ellenőriztük, nincs-e memória
 szivárgás, _Valgrind_ segítségével.
 A `libciff` esetén semmi probléma nincs.
