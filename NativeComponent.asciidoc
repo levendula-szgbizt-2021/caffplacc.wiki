@@ -64,6 +64,10 @@ A fuzzinghoz lényegében a repok `test/fuzz/` könyvtárában csak egy
 A fuzzing egyik könyvtár esetén sem okoz crasheket.
 A fejlesztés során tapasztaltunk ilyesmit – az így felfedezett hibák
 azóta javításra kerültek.
+A fuzzing összefoglaló eredményei megtalálhatók a repok `doc/`
+alkönyvtárában is (olyan táblázatos formában, amilyet az {a-afl} nyújt).
+
+**TODO ciff fuzzing results**
 
 Végül mindkét könyvtárnál ({a-cli}t) ellenőriztük, nincs-e memória
 szivárgás, _Valgrind_ segítségével.
@@ -110,8 +114,13 @@ $ caff -v -o test.gif 1.caff
 Szándékosan egy-egy fontos bájtot kézzel átírva helyes bemenetben
 teszteltük az elvárt működést (a program kezeli a hibát, nem „elszáll”).
 
-
-TODO test framework?
+Emellett ehhez a könyvtárhoz is készítettünk/újrafelhasználtunk Perl
+scripteket, melyek képesek egyszerű {a-caff} fájlokat generálni
+tesztelésre.
+Itt csak egy egyszerű tesztelő scriptet írtunk az egyszerű
+keretrendszerünk felé, ami sikeresen fut.
+Saját {a-caff} generálására egyébként mindenképpen szükség volt, ugyanis
+a kapott bemeneti fájlok túl nagyok az {a-afl}el való fuzzoláshoz.
 
 == Fordítás
 
